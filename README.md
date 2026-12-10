@@ -1,5 +1,9 @@
 # متجري · Matjari — Arabic Fashion Store
 
+![Status: work in progress](https://img.shields.io/badge/status-work%20in%20progress-orange) ![Type: front-end demo](https://img.shields.io/badge/type-front--end%20demo-blue)
+
+> 🚧 **Work in progress.** This is a front‑end demo: checkout, the contact form and the wishlist are not connected to a backend yet, and the catalog is sample data.
+
 A fully responsive, right‑to‑left (RTL) Arabic e‑commerce storefront for a fashion brand, built with **Next.js 16**, **React 19** and **Tailwind CSS 4**.
 
 > Designed & built by **[MA.dev](https://mohamedamine-dev.onrender.com)**

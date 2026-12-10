@@ -4,6 +4,7 @@ import { Tajawal, Noto_Sans_Arabic } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { Toaster } from "sonner";
 import { CartProvider } from "@/components/cart-provider";
+import { WipBadge } from "@/components/wip-badge";
 import { defaultOpenGraph, siteConfig } from "@/lib/site";
 import "./globals.css";
 
@@ -86,6 +87,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
         />
         <CartProvider>{children}</CartProvider>
+        <WipBadge />
         <Toaster
           dir="rtl"
           position="top-center"
