@@ -86,6 +86,33 @@ npm run build && npm start      # terminal 1
 npm run test:smoke              # terminal 2
 ```
 
+## 🌍 Deploy on Render
+
+**Option A: Blueprint (one click).** Push this repo to GitHub, then go to Render → **New → Blueprint** → select the repo. `render.yaml` configures everything.
+
+**Option B: Manual Web Service.** Go to Render → **New → Web Service** → connect the repo and fill in:
+
+| Field | Value |
+| --- | --- |
+| Repository | `https://github.com/medaminenasfi/Ecomerce-arabe` |
+| Branch | `main` |
+| Root Directory | *(leave empty: `package.json` is at the repo root)* |
+| Runtime | Node |
+| Build Command | `npm ci && npm run build` |
+| Start Command | `npm start` |
+| Instance type | Free |
+| Env var `NODE_VERSION` | `22.18.0` |
+| Env var `NEXT_PUBLIC_SITE_URL` | `https://matjari-store.onrender.com` (or your custom domain) |
+
+`NEXT_PUBLIC_SITE_URL` drives canonical URLs, `sitemap.xml`, `robots.txt` and social cards, so update it and redeploy when you add a custom domain.
+
+## 🔎 SEO
+
+- Per‑page titles, descriptions and canonical URLs, plus Open Graph and Twitter cards. Locale is `ar_SA` and the language is RTL.
+- A generated 1200×630 social image (`/opengraph-image`). Product pages use their product photo instead.
+- JSON‑LD structured data: `ClothingStore` sitewide, `Product` + `Offer` on product pages.
+- `sitemap.xml`, `robots.txt` (the cart is `noindex`), a web app manifest, and an Apple touch icon.
+
 ## 🛠 Customising
 
 - **Products / categories:** edit `lib/data.ts`. Category counts are calculated automatically.

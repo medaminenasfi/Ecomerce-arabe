@@ -3,12 +3,14 @@ import type { Metadata } from "next";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { PageHero } from "@/components/page-hero";
+import { pageMetadata } from "@/lib/site";
 import { ProductsView } from "./products-view";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "جميع المنتجات",
-  description: "تصفّح مجموعتنا الكاملة من الأزياء العصرية للرجال والنساء.",
-};
+  description: "تصفّح مجموعتنا الكاملة من الأزياء العصرية للرجال والنساء: بليزرات، فساتين، قمصان، معاطف والمزيد بأفضل الأسعار.",
+  path: "/products",
+});
 
 export default function ProductsPage() {
   return (

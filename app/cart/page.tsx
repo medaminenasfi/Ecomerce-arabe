@@ -4,7 +4,11 @@ import { Footer } from "@/components/footer";
 import { PageHero } from "@/components/page-hero";
 import { CartView } from "./cart-view";
 
-export const metadata: Metadata = { title: "سلة التسوق" };
+export const metadata: Metadata = {
+  title: "سلة التسوق",
+  alternates: { canonical: "/cart" },
+  robots: { index: false, follow: true },
+};
 
 export default function CartPage() {
   return (

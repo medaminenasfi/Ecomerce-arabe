@@ -1,4 +1,5 @@
 import type React from "react";
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, Truck, RotateCcw, Shield, Headphones, Star, Quote, Sparkles, BadgeCheck } from "lucide-react";
@@ -24,6 +25,10 @@ const reasons = [
   { number: "02", title: "أسعار منافسة", desc: "نوفّر لك أفضل الأسعار في السوق دون المساومة على الجودة." },
   { number: "03", title: "شحن سريع", desc: "نوصل طلبك إلى باب منزلك في أسرع وقت ممكن." },
 ];
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 export default function HomePage() {
   const featuredProducts = products.slice(0, 4);
