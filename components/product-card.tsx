@@ -2,69 +2,97 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ShoppingBag } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useRouter } from "next/navigation";
+import { ShoppingBag, Eye } from "lucide-react";
+import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
-import type { Product } from "@/lib/data";
+import { useCart } from "@/components/cart-provider";
+import { categoryNames, type Product } from "@/lib/data";
+import { discountPercent, formatPrice } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 interface ProductCardProps {
   product: Product;
+  priority?: boolean;
 }
 
-export function ProductCard({ product }: ProductCardProps) {
+const DEFAULT_SIZE = "M";
+
+export function ProductCard({ product, priority }: ProductCardProps) {
+  const { dispatch } = useCart();
+  const router = useRouter();
+  const discount = discountPercent(product.price, product.originalPrice);
+
+  const addToCart = () => {
+    dispatch({ type: "add", productId: product.id, size: DEFAULT_SIZE });
+    toast.success("أُضيف إلى السلة", {
+      description: `${product.name} — المقاس ${DEFAULT_SIZE}`,
+      action: { label: "عرض السلة", onClick: () => router.push("/cart") },
+    });
+  };
+
   return (
-    <div className="group relative bg-card rounded-lg overflow-hidden border border-border hover:shadow-xl hover:border-accent/30 transition-all duration-500 hover:-translate-y-1">
-      <Link href={`/products/${product.id}`}>
-        <div className="aspect-[3/4] relative overflow-hidden bg-secondary">
-          <Image
-            src={product.image || "/placeholder.svg"}
-            alt={product.name}
-            fill
-            className="object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
-          />
-          {/* Overlay on hover */}
-          <div className="absolute inset-0 bg-foreground/0 group-hover:bg-foreground/10 transition-colors duration-500" />
-          {product.badge && (
-            <Badge className="absolute top-3 right-3 bg-accent text-accent-foreground animate-pulse">
-              {product.badge}
+    <article className="group card-shine relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card transition-all duration-500 hover:-translate-y-1.5 hover:border-accent/40 hover:shadow-[0_24px_48px_-20px_rgb(0_0_0/0.25)]">
+      <Link href={`/products/${product.id}`} className="relative block aspect-[3/4] overflow-hidden bg-secondary" aria-label={product.name}>
+        <Image
+          src={product.image || "/placeholder.svg"}
+          alt={product.name}
+          fill
+          priority={priority}
+          sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
+          className="object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-110"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-foreground/40 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+
+        <div className="absolute top-2.5 right-2.5 flex flex-col items-start gap-1.5 sm:top-3 sm:right-3">
+          {product.badge && <Badge className="bg-accent text-accent-foreground shadow-sm">{product.badge}</Badge>}
+          {discount > 0 && (
+            <Badge variant="secondary" dir="ltr" className="bg-background/90 text-foreground shadow-sm">
+              −{discount}%
             </Badge>
           )}
-          {/* Quick view button */}
-          <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-            <span className="bg-card/90 backdrop-blur-sm text-foreground px-4 py-2 rounded-full text-sm font-medium transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
-              عرض سريع
-            </span>
-          </div>
         </div>
+
+        {/* Quick view (hover-capable devices only) */}
+        <span className="pointer-events-none absolute inset-x-0 bottom-4 hidden justify-center [@media(hover:hover)]:flex">
+          <span className="flex translate-y-4 items-center gap-1.5 rounded-full bg-card/90 px-4 py-2 text-sm font-medium text-foreground opacity-0 shadow-lg backdrop-blur-sm transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
+            <Eye className="h-4 w-4" />
+            عرض سريع
+          </span>
+        </span>
       </Link>
-      
-      <div className="p-4 space-y-3">
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <p className="text-xs text-muted-foreground mb-1 group-hover:text-accent transition-colors duration-300">{product.category}</p>
-            <h3 className="font-medium text-foreground line-clamp-1">{product.name}</h3>
-          </div>
-        </div>
-        
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="font-bold text-foreground">{product.price} ر.س</span>
+
+      <div className="flex flex-1 flex-col gap-2 p-3 sm:p-4">
+        <p className="text-xs text-muted-foreground transition-colors duration-300 group-hover:text-accent">
+          {categoryNames[product.category]}
+        </p>
+        <h3 className="line-clamp-1 text-sm font-semibold text-foreground sm:text-base">
+          <Link href={`/products/${product.id}`} className="hover:text-accent">
+            {product.name}
+          </Link>
+        </h3>
+
+        <div className="mt-auto flex items-end justify-between gap-2 pt-1">
+          <div className="flex min-w-0 flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-2">
+            <span className="font-bold text-foreground">{formatPrice(product.price)}</span>
             {product.originalPrice && (
-              <span className="text-sm text-muted-foreground line-through">
-                {product.originalPrice} ر.س
-              </span>
+              <span className="text-xs text-muted-foreground line-through sm:text-sm">{formatPrice(product.originalPrice)}</span>
             )}
           </div>
-          <Button 
-            size="sm" 
-            variant="outline" 
-            className="h-8 w-8 p-0 bg-transparent group-hover:bg-accent group-hover:text-accent-foreground group-hover:border-accent transition-all duration-300 hover:scale-110"
+          <button
+            type="button"
+            onClick={addToCart}
+            aria-label={`أضف ${product.name} إلى السلة`}
+            className={cn(
+              "grid h-9 w-9 shrink-0 place-items-center rounded-full border border-border text-foreground transition-all duration-300",
+              "hover:scale-110 hover:border-accent hover:bg-accent hover:text-accent-foreground active:scale-95",
+              "group-hover:border-accent/60",
+            )}
           >
             <ShoppingBag className="h-4 w-4" />
-            <span className="sr-only">أضف للسلة</span>
-          </Button>
+          </button>
         </div>
       </div>
-    </div>
+    </article>
   );
 }

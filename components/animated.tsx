@@ -1,106 +1,90 @@
 "use client";
 
-import React from "react"
-
-import { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+
+export type AnimationName =
+  | "fade-up"
+  | "fade-down"
+  | "fade-left"
+  | "fade-right"
+  | "zoom"
+  | "fade"
+  | "blur-up";
 
 interface AnimatedProps {
   children: React.ReactNode;
   className?: string;
-  animation?: "fade-up" | "fade-down" | "fade-left" | "fade-right" | "zoom" | "fade";
+  animation?: AnimationName;
   delay?: number;
   duration?: number;
   threshold?: number;
   once?: boolean;
+  as?: "div" | "section" | "li" | "span";
 }
 
+/**
+ * Reveals its children when they scroll into view.
+ * Motion lives in globals.css (`.reveal`) so it is GPU-friendly and is
+ * disabled automatically for users who prefer reduced motion.
+ */
 export function Animated({
   children,
   className,
   animation = "fade-up",
   delay = 0,
-  duration = 600,
-  threshold = 0.1,
+  duration = 700,
+  threshold = 0.15,
   once = true,
+  as: Tag = "div",
 }: AnimatedProps) {
-  const ref = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLElement>(null);
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setIsVisible(true);
+      return;
+    }
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
           setIsVisible(true);
-          if (once && ref.current) {
-            observer.unobserve(ref.current);
-          }
+          if (once) observer.disconnect();
         } else if (!once) {
           setIsVisible(false);
         }
       },
-      { threshold }
+      { threshold, rootMargin: "0px 0px -40px 0px" },
     );
-
-    if (ref.current) {
-      observer.observe(ref.current);
-    }
-
+    observer.observe(node);
     return () => observer.disconnect();
   }, [threshold, once]);
 
-  const animationStyles = {
-    "fade-up": {
-      initial: "opacity-0 translate-y-8",
-      visible: "opacity-100 translate-y-0",
-    },
-    "fade-down": {
-      initial: "opacity-0 -translate-y-8",
-      visible: "opacity-100 translate-y-0",
-    },
-    "fade-left": {
-      initial: "opacity-0 translate-x-8",
-      visible: "opacity-100 translate-x-0",
-    },
-    "fade-right": {
-      initial: "opacity-0 -translate-x-8",
-      visible: "opacity-100 translate-x-0",
-    },
-    zoom: {
-      initial: "opacity-0 scale-95",
-      visible: "opacity-100 scale-100",
-    },
-    fade: {
-      initial: "opacity-0",
-      visible: "opacity-100",
-    },
-  };
-
-  const style = animationStyles[animation];
-
   return (
-    <div
-      ref={ref}
-      className={cn(
-        "transition-all",
-        isVisible ? style.visible : style.initial,
-        className
-      )}
-      style={{
-        transitionDuration: `${duration}ms`,
-        transitionDelay: `${delay}ms`,
-        transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
-      }}
+    <Tag
+      ref={ref as React.Ref<never>}
+      data-animation={animation}
+      data-visible={isVisible}
+      className={cn("reveal", className)}
+      style={
+        {
+          "--reveal-duration": `${duration}ms`,
+          "--reveal-delay": `${delay}ms`,
+        } as React.CSSProperties
+      }
     >
       {children}
-    </div>
+    </Tag>
   );
 }
 
 interface StaggeredProps {
   children: React.ReactNode[];
   className?: string;
-  animation?: "fade-up" | "fade-down" | "fade-left" | "fade-right" | "zoom" | "fade";
+  animation?: AnimationName;
   staggerDelay?: number;
   duration?: number;
 }
@@ -110,17 +94,12 @@ export function Staggered({
   className,
   animation = "fade-up",
   staggerDelay = 100,
-  duration = 600,
+  duration = 700,
 }: StaggeredProps) {
   return (
     <div className={className}>
       {children.map((child, index) => (
-        <Animated
-          key={index}
-          animation={animation}
-          delay={index * staggerDelay}
-          duration={duration}
-        >
+        <Animated key={index} animation={animation} delay={index * staggerDelay} duration={duration}>
           {child}
         </Animated>
       ))}
