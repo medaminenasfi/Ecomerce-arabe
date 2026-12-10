@@ -8,6 +8,8 @@ import { ProductDetail } from "./product-detail";
 
 type Params = { params: Promise<{ id: string }> };
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return products.map((p) => ({ id: String(p.id) }));
 }
@@ -16,7 +18,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { id } = await params;
   const product = getProduct(Number(id));
   if (!product) return { title: "المنتج غير موجود" };
-  const url = `/products/${product.id}`;
+  const url = `/products/${product.id}/`;
   const title = `${product.name} — ${categoryNames[product.category]}`;
   const description = `${product.description} السعر: ${product.price} ر.س. شحن مجاني للطلبات التي تتجاوز 200 ريال.`;
   return {
@@ -55,7 +57,7 @@ export default async function ProductPage({ params }: Params) {
     brand: { "@type": "Brand", name: siteConfig.name },
     offers: {
       "@type": "Offer",
-      url: absoluteUrl(`/products/${product.id}`),
+      url: absoluteUrl(`/products/${product.id}/`),
       priceCurrency: "SAR",
       price: product.price,
       availability: "https://schema.org/InStock",

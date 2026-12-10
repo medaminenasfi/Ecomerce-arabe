@@ -1,27 +1,29 @@
 import type { MetadataRoute } from "next";
 import { products, categories } from "@/lib/data";
-import { absoluteUrl } from "@/lib/site";
+import { absoluteUrl, pagePath } from "@/lib/site";
+
+export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
   return [
-    { url: absoluteUrl("/"), lastModified: now, changeFrequency: "weekly", priority: 1 },
-    { url: absoluteUrl("/products"), lastModified: now, changeFrequency: "daily", priority: 0.9 },
+    { url: absoluteUrl(pagePath("/")), lastModified: now, changeFrequency: "weekly", priority: 1 },
+    { url: absoluteUrl(pagePath("/products")), lastModified: now, changeFrequency: "daily", priority: 0.9 },
     ...categories
       .filter((c) => c.count > 0)
       .map((c) => ({
-        url: absoluteUrl(`/products?category=${c.slug}`),
+        url: absoluteUrl(pagePath(`/products?category=${c.slug}`)),
         lastModified: now,
         changeFrequency: "weekly" as const,
         priority: 0.7,
       })),
     ...products.map((p) => ({
-      url: absoluteUrl(`/products/${p.id}`),
+      url: absoluteUrl(pagePath(`/products/${p.id}`)),
       lastModified: now,
       changeFrequency: "weekly" as const,
       priority: 0.8,
       images: [absoluteUrl(p.image)],
     })),
-    { url: absoluteUrl("/contact"), lastModified: now, changeFrequency: "yearly", priority: 0.5 },
+    { url: absoluteUrl(pagePath("/contact")), lastModified: now, changeFrequency: "yearly", priority: 0.5 },
   ];
 }

@@ -30,22 +30,30 @@ export const siteConfig = {
 
 export const absoluteUrl = (path = "/") => `${siteConfig.url}${path.startsWith("/") ? path : `/${path}`}`;
 
+/** Page URLs end with "/" (next.config `trailingSlash: true`); files and query strings are left alone. */
+export const pagePath = (path: string) => {
+  const [base, query] = path.split("?");
+  const withSlash = base.endsWith("/") || /\.[a-z0-9]+$/i.test(base) ? base : `${base}/`;
+  return query ? `${withSlash}?${query}` : withSlash;
+};
+
 /** Shared Open Graph defaults — page-level `openGraph` replaces the parent, so spread this in. */
 export const defaultOpenGraph = {
   type: "website" as const,
   locale: siteConfig.locale,
   siteName: siteConfig.name,
-  images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Matjari — Arabic fashion store" }],
+  images: [{ url: "/opengraph-image.png", width: 1200, height: 630, alt: "Matjari — Arabic fashion store" }],
 };
 
 /** Builds consistent title/description/canonical/OG/Twitter tags for a page. */
 export function pageMetadata({ title, description, path }: { title: string; description: string; path: string }) {
   const fullTitle = `${title} | ${siteConfig.name}`;
+  path = pagePath(path);
   return {
     title,
     description,
     alternates: { canonical: path },
     openGraph: { ...defaultOpenGraph, url: path, title: fullTitle, description },
-    twitter: { card: "summary_large_image" as const, title: fullTitle, description, images: ["/opengraph-image"] },
+    twitter: { card: "summary_large_image" as const, title: fullTitle, description, images: ["/opengraph-image.png"] },
   };
 }

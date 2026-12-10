@@ -1,15 +1,12 @@
 # Render Blueprint — https://render.com/docs/blueprint-spec
-# Render → New → Blueprint → pick this repo, and it creates the service below.
+# Static Site: Next.js exports plain HTML/CSS/JS to `out/`, served from Render's CDN (free, no cold starts).
 services:
   - type: web
     name: matjari-store
-    runtime: node
-    plan: free
-    region: frankfurt
+    runtime: static
     branch: main
     buildCommand: npm ci && npm run build
-    startCommand: npm start
-    healthCheckPath: /
+    staticPublishPath: out
     autoDeploy: true
     envVars:
       - key: NODE_VERSION
@@ -19,3 +16,7 @@ services:
       # Set this to your custom domain once connected (used for SEO, sitemap, social cards).
       - key: NEXT_PUBLIC_SITE_URL
         value: https://matjari-store.onrender.com
+    headers:
+      - path: /_next/static/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable

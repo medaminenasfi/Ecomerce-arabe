@@ -76,40 +76,40 @@ npm run dev          # http://localhost:3000
 | --- | --- |
 | `npm run dev` | Start the dev server |
 | `npm run build` | Production build (type errors fail the build) |
-| `npm start` | Serve the production build |
+| `npm start` / `npm run preview` | Serve the exported `out/` folder locally (behaves like Render Static Sites) |
 | `npm run typecheck` | TypeScript check |
 | `npm test` | Unit tests (cart logic, totals and promo codes, Arabic plurals, search, filters, sorting) |
 | `npm run test:smoke` | Requests every route on a running server and checks status codes and content (`BASE_URL` overrides the default `http://localhost:3000`) |
 
 ```bash
-npm run build && npm start      # terminal 1
+npm run build && npm run preview   # terminal 1
 npm run test:smoke              # terminal 2
 ```
 
-## 🌍 Deploy on Render
+## 🌍 Deploy on Render (Static Site)
 
-**Option A: Blueprint (one click).** Push this repo to GitHub, then go to Render → **New → Blueprint** → select the repo. `render.yaml` configures everything.
+The app is a **static export** (`output: "export"`): `npm run build` writes plain HTML/CSS/JS to `out/`. Render serves it free from its CDN, with no server and no cold starts.
 
-**Option B: Manual Web Service.** Go to Render → **New → Web Service** → connect the repo and fill in:
+**Option A: Blueprint.** Render → **New → Blueprint** → select the repo. `render.yaml` configures everything.
+
+**Option B: Manual.** Render → **New → Static Site** → connect the repo and fill in:
 
 | Field | Value |
 | --- | --- |
 | Repository | `https://github.com/medaminenasfi/Ecomerce-arabe` |
 | Branch | `main` |
-| Root Directory | *(leave empty: `package.json` is at the repo root)* |
-| Runtime | Node |
+| Root Directory | *(leave empty)* |
 | Build Command | `npm ci && npm run build` |
-| Start Command | `npm start` |
-| Instance type | Free |
+| Publish Directory | `out` |
 | Env var `NODE_VERSION` | `22.18.0` |
 | Env var `NEXT_PUBLIC_SITE_URL` | `https://matjari-store.onrender.com` (or your custom domain) |
 
-`NEXT_PUBLIC_SITE_URL` drives canonical URLs, `sitemap.xml`, `robots.txt` and social cards, so update it and redeploy when you add a custom domain.
+`NEXT_PUBLIC_SITE_URL` is baked in at build time (canonical URLs, `sitemap.xml`, `robots.txt`, social cards), so redeploy after changing it.
 
 ## 🔎 SEO
 
 - Per‑page titles, descriptions and canonical URLs, plus Open Graph and Twitter cards. Locale is `ar_SA` and the language is RTL.
-- A generated 1200×630 social image (`/opengraph-image`). Product pages use their product photo instead.
+- A 1200×630 social image (`/opengraph-image.png`). Product pages use their product photo instead.
 - JSON‑LD structured data: `ClothingStore` sitewide, `Product` + `Offer` on product pages.
 - `sitemap.xml`, `robots.txt` (the cart is `noindex`), a web app manifest, and an Apple touch icon.
 

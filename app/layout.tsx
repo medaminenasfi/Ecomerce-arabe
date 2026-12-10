@@ -45,7 +45,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: siteConfig.title,
     description: siteConfig.description,
-    images: ["/opengraph-image"],
+    images: ["/opengraph-image.png"],
   },
   robots: {
     index: true,
@@ -70,7 +70,7 @@ const organizationJsonLd = {
   alternateName: siteConfig.nameLatin,
   url: siteConfig.url,
   logo: `${siteConfig.url}/icon.svg`,
-  image: `${siteConfig.url}/opengraph-image`,
+  image: `${siteConfig.url}/opengraph-image.png`,
   email: siteConfig.email,
   telephone: siteConfig.phone,
   priceRange: "$$",
